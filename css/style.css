@@ -1,0 +1,223 @@
+body {
+  background: #f4f6f9;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.card {
+  border-radius: 12px;
+}
+
+.badge {
+  font-size: 0.9rem;
+  padding: 6px 10px;
+}
+
+.btn-cliente {
+  margin-top: 0.5em;
+}
+/* TOAST NOTIFICATION */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast-sg {
+  min-width: 260px;
+  max-width: 320px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 10px 25px rgba(0,0,0,.15);
+  animation: slideIn .3s ease;
+}
+
+.toast-sg strong {
+  display: block;
+  font-size: 15px;
+}
+
+.toast-success { background: #16a34a; }
+.toast-error   { background: #dc2626; }
+.toast-info    { background: #2563eb; }
+.toast-warning { background: #f59e0b; color: #111; }
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.sidebar {
+  background: #111827;
+  min-height: 100vh;
+  color: #fff;
+}
+
+.sidebar h4 {
+  font-weight: 600;
+}
+
+.sidebar button {
+  text-align: left;
+  color: #d1d5db;
+  border: none;
+}
+
+.sidebar button:hover {
+  background: #1f2933;
+  color: #fff;
+}
+
+.content {
+  padding: 20px;
+}
+
+.text-estoque-zero {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+
+.table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #6b7280;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+/* Cards */
+.card {
+  border-radius: 14px;
+}
+
+/* Cards de produtos no mobile */
+.card-produto {
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+}
+
+.card-produto h6 {
+  font-size: 16px;
+}
+
+.card-produto span {
+  font-size: 14px;
+}
+
+/* Ajustes APENAS para desktop */
+@media (min-width: 992px) 
+  {
+  .btn {
+    font-size: 1rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+
+  .btn-sm {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+  }
+
+  .btn-lg {
+    font-size: 0.9rem;
+    padding: 8px 16px;
+  }
+
+   .btn-finalizar {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    max-width: 280px;
+    margin-left: auto;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+ #numeroVendaDetalhe {
+    display: none !important;
+  }
+ #toast-container {
+    right: 50%;
+    transform: translateX(50%);
+    top: auto;
+    bottom: 90px;
+    width: 90%;
+  }
+
+  .toast-sg {
+    width: 100%;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #111827;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    z-index: 999;
+  }
+
+  .mobile-nav button {
+    background: none;
+    border: none;
+    color: #d1d5db;
+    font-size: 12px;
+  }
+
+  .mobile-nav button i {
+    display: block;
+    font-size: 20px;
+  }
+
+  .content {
+    padding-bottom: 80px;
+  }
+
+    table {
+    font-size: 14px;
+  }
+
+  td, th {
+    vertical-align: middle;
+  }
+
+  /* Preço em uma linha */
+  .preco-produto {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  /* Ações */
+  .acoes-produto {
+    min-width: 90px;
+  }
+
+  .acoes-produto button {
+    font-size: 12px;
+    padding: 6px;
+  }
+
+  .card-responsivo {
+    margin: 0.5em;
+  }
+}
+

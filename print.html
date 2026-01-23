@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Comprovante de Venda</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 350px;
+      margin: auto;
+      padding: 10px;
+    }
+
+    h2, h4 {
+      text-align: center;
+      margin: 5px 0;
+    }
+
+    hr {
+      margin: 10px 0;
+    }
+
+    table {
+      width: 100%;
+      font-size: 14px;
+    }
+
+    td {
+      padding: 3px 0;
+    }
+
+    .total {
+      font-weight: bold;
+      font-size: 16px;
+      text-align: right;
+    }
+
+    .center {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Simples Gestor</h2>
+  <h4>Comprovante de Venda</h4>
+
+  <div id="info"></div>
+
+  <hr>
+
+  <table id="itens"></table>
+
+  <hr>
+
+  <div id="total" class="total"></div>
+
+  <div class="center">
+    Obrigado pela preferência
+  </div>
+
+  <h3 style="text-align:center">Gerando comprovante...</h3>
+
+  <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="print.js"></script>
+
+</body>
+</html>
