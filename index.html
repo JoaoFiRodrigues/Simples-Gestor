@@ -15,14 +15,14 @@
 <body>
 
 <!-- NAVBAR -->
-<nav class="navbar navbar-dark bg-dark px-3 d-flex justify-content-between">
+<nav class="navbar navbar-dark bg-dark px-3 d-flex justify-content-between" href="#" onclick="loadHome()">
   
   <a class="navbar-brand d-flex align-items-center gap-2 mb-0" href="#">
     <img
       src="img/logo.jfif"
       alt="Logo Simples Gestor"
-      width="28"
-      height="28"
+      width="38"
+      height="38"
       class="rounded"
     >
     <span class="fw-semibold">Simples Gestor</span>
@@ -42,26 +42,25 @@
     <aside class="col-md-2 sidebar p-3 d-none d-md-block tela-ipad">
       <h5 class="mb-4">Menu</h5>
 
+      <button class="btn btn-outline-light w-100 mb-2" onclick="loadClientes()">👤 Clientes</button>
       <button class="btn btn-outline-light w-100 mb-2" onclick="loadProdutos()">📦 Produtos</button>
       <button class="btn btn-outline-light w-100 mb-2" onclick="loadVendas()">🛒 Vendas</button>
-      <button class="btn btn-outline-light w-100 mb-2" onclick="loadClientes()">👤 Clientes</button>
       <button class="btn btn-outline-light w-100 mb-2" onclick="loadHistorico()">🧾 Histórico</button>
       <button class="btn btn-outline-light w-100 mb-2" onclick="loadDashboard()">📊 Dashboard</button>
     </aside>
 
     <!-- CONTEÚDO -->
-    <main class="col-md-10 content p-4" id="content">
-      <h4 class="text-muted">Selecione uma opção no menu</h4>
-    </main>
+     <main class="col-md-10 content" id="content"></main>
+
 
   </div>
 </div>
 
 <!-- MENU MOBILE -->
 <div class="mobile-nav d-md-none">
+  <button onclick="loadClientes()"><i class="bi bi-person"></i><span>Clientes</span></button>
   <button onclick="loadProdutos()"><i class="bi bi-box"></i><span>Produtos</span></button>
   <button onclick="loadVendas()"><i class="bi bi-cart"></i><span>Vendas</span></button>
-  <button onclick="loadClientes()"><i class="bi bi-person"></i><span>Clientes</span></button>
   <button onclick="loadHistorico()"><i class="bi bi-receipt"></i><span>Histórico</span></button>
   <button onclick="loadDashboard()"><i class="bi bi-speedometer2"></i><span>Dashboard</span></button>
 </div>

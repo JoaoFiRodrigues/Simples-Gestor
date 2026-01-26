@@ -2,6 +2,81 @@ body {
   background: #f4f6f9;
   font-family: 'Inter', system-ui, sans-serif;
 }
+.welcome-card {
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.welcome-icon {
+  font-size: 48px;
+  color: #0d6efd;
+}
+
+.shortcut-card {
+  border: 1px solid #eaeaea;
+  border-radius: 10px;
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shortcut-card i {
+  font-size: 22px;
+  color: #0d6efd;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.shortcut-card span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.shortcut-card:hover {
+  background: #f8f9fa;
+  transform: translateY(-2px);
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome-card {
+  animation: fadeUp 0.4s ease;
+}
+
+.shortcut-card {
+  animation: fadeUp 0.4s ease;
+}
+
+.shortcut-card:nth-child(1) { animation-delay: 0.05s; }
+.shortcut-card:nth-child(2) { animation-delay: 0.1s; }
+.shortcut-card:nth-child(3) { animation-delay: 0.15s; }
+.shortcut-card:nth-child(4) { animation-delay: 0.2s; }
+.shortcut-card:nth-child(5) { animation-delay: 0.25s; }
+
+.shortcut-card:hover {
+  background: #f8f9fa;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 2rem;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
 .card {
   border-radius: 12px;
 }
@@ -45,6 +120,14 @@ body {
 .toast-error   { background: #dc2626; }
 .toast-info    { background: #2563eb; }
 .toast-warning { background: #f59e0b; color: #111; }
+/* Wrapper correto para mobile */
+.login-wrapper {
+  min-height: 100vh; /* viewport real do mobile */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
 
 @keyframes slideIn {
   from {
@@ -220,4 +303,28 @@ body {
     margin: 0.5em;
   }
 }
+
+@media (max-width: 576px) {
+  .login-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .login-card h4 {
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .login-card input {
+    font-size: 1.1rem;
+    padding: 0.75rem;
+  }
+
+  .login-card button {
+    font-size: 1.1rem;
+    padding: 0.8rem;
+  }
+}
+
 
