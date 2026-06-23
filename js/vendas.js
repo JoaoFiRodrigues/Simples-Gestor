@@ -164,30 +164,26 @@ function selecionarProduto(id) {
   document.getElementById("resultadoProdutos").innerHTML = "";
 
 }
+
 function adicionarCarrinho() {
+
   if (!produtoSelecionado) {
-
-  toast(
-    "info",
-    "Simples Gestor",
-    "Selecione um produto"
-  );
-
-  return;
-}
-  const qtdVenda = document.getElementById("qtdVenda");
-
-  if (!select.value) {
-    toast("info", "Simples Gestor", "Selecione um produto");
+    toast(
+      "info",
+      "Simples Gestor",
+      "Selecione um produto"
+    );
     return;
   }
 
-  const option = select.options[select.selectedIndex];
+  const qtdVenda = document.getElementById("qtdVenda");
 
   const produtoId = produtoSelecionado.id;
   const nome = produtoSelecionado.nome;
   const preco = produtoSelecionado.preco;
   const estoque = produtoSelecionado.estoque;
+
+  const quantidade = Number(qtdVenda.value);
 
   if (quantidade <= 0) {
     toast("warning", "Simples Gestor", "Quantidade inválida");
@@ -216,12 +212,12 @@ function adicionarCarrinho() {
   }
 
   atualizarCarrinho();
+
   qtdVenda.value = "";
 
   produtoSelecionado = null;
 
   document.getElementById("buscaProduto").value = "";
-
   document.getElementById("resultadoProdutos").innerHTML = "";
 }
 
@@ -398,6 +394,10 @@ async function executarVenda(total) {
     carrinho = [];
     atualizarCarrinho();
     carregarProdutosVenda();
+    clienteSelecionado = null;
+
+document.getElementById("buscaCliente").value = "";
+document.getElementById("resultadoClientes").innerHTML = "";
 
     toast("success", "Simples Gestor", "Venda finalizada com sucesso");
 
