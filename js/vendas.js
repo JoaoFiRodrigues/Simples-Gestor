@@ -1,5 +1,7 @@
 let carrinho = [];
 let vendaEmProcesso = false;
+let produtosDisponiveisVenda = [];
+let produtoSelecionadoVenda = null;
 
 
 function loadVendas() {
@@ -10,7 +12,20 @@ function loadVendas() {
       <div class="card-body">
         <h5 class="card-title">Adicionar Produto</h5>
 
-        <select class="form-control mb-2" id="produtoSelect"></select>
+        <div class="position-relative mb-2">
+          <input
+            type="search"
+            class="form-control"
+            id="produtoBuscaVenda"
+            placeholder="Digite o nome do produto..."
+            autocomplete="off"
+          >
+          <div
+            id="sugestoesProdutosVenda"
+            class="list-group position-absolute w-100 shadow"
+            style="z-index: 1050; max-height: 240px; overflow-y: auto; display: none;"
+          ></div>
+        </div>
         <input class="form-control mb-2" id="qtdVenda" placeholder="Quantidade">
 
         <select class="form-select mb-2" id="clienteVenda">
@@ -59,55 +74,118 @@ function loadVendas() {
   `;
 
   carrinho = [];
+  produtosDisponiveisVenda = [];
+  produtoSelecionadoVenda = null;
+
+  document.getElementById("produtoBuscaVenda")
+    .addEventListener("input", buscarProdutosVenda);
+
   carregarProdutosVenda();
   carregarClientesVenda();
 }
 
 function carregarProdutosVenda() {
-  const select = document.getElementById("produtoSelect");
   const userId = getUserId();
-
   if (!userId) return;
 
-  select.innerHTML = "";
+  produtosDisponiveisVenda = [];
+  produtoSelecionadoVenda = null;
 
   db.collection("produtos")
     .where("userId", "==", userId)
     .get()
     .then(snapshot => {
+      produtosDisponiveisVenda = [];
+
       snapshot.forEach(doc => {
         const p = doc.data();
-
-        if (p.quantidade > 0) {
-          select.innerHTML += `
-            <option value="${doc.id}"
-              data-nome="${p.nome}"
-              data-preco="${p.preco}"
-              data-estoque="${p.quantidade}">
-              ${p.nome} (Estoque: ${p.quantidade})
-            </option>
-          `;
+        if (Number(p.quantidade) > 0) {
+          produtosDisponiveisVenda.push({
+            id: doc.id,
+            nome: p.nome,
+            preco: Number(p.preco),
+            estoque: Number(p.quantidade)
+          });
         }
       });
+    })
+    .catch(err => {
+      console.error(err);
+      toast("error", "Erro", "Erro ao carregar produtos");
     });
 }
 
 
-function adicionarCarrinho() {
-  const select = document.getElementById("produtoSelect");
-  const qtdVenda = document.getElementById("qtdVenda");
+function buscarProdutosVenda() {
+  const campo = document.getElementById("produtoBuscaVenda");
+  const sugestoes = document.getElementById("sugestoesProdutosVenda");
+  if (!campo || !sugestoes) return;
 
-  if (!select.value) {
-    toast("info", "Simples Gestor", "Selecione um produto");
+  produtoSelecionadoVenda = null;
+
+  const termo = campo.value.trim().toLocaleLowerCase("pt-BR")
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+
+  sugestoes.innerHTML = "";
+  if (!termo) {
+    sugestoes.style.display = "none";
     return;
   }
 
-  const option = select.options[select.selectedIndex];
+  const encontrados = produtosDisponiveisVenda.filter(produto => {
+    const nome = produto.nome.toLocaleLowerCase("pt-BR")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    return nome.includes(termo);
+  });
 
-  const produtoId = option.value;
-  const nome = option.dataset.nome;
-  const preco = Number(option.dataset.preco);
-  const estoque = Number(option.dataset.estoque);
+  if (encontrados.length === 0) {
+    const vazio = document.createElement("div");
+    vazio.className = "list-group-item text-muted";
+    vazio.textContent = "Nenhum produto encontrado";
+    sugestoes.appendChild(vazio);
+  } else {
+    encontrados.forEach(produto => {
+      const indice = produtosDisponiveisVenda.indexOf(produto);
+      const opcao = document.createElement("button");
+      opcao.type = "button";
+      opcao.className = "list-group-item list-group-item-action";
+      opcao.textContent = `${produto.nome} (Estoque: ${produto.estoque})`;
+      opcao.addEventListener("click", () => selecionarProdutoVenda(indice));
+      sugestoes.appendChild(opcao);
+    });
+  }
+
+  sugestoes.style.display = "block";
+}
+
+
+function selecionarProdutoVenda(indice) {
+  const produto = produtosDisponiveisVenda[indice];
+  if (!produto) return;
+
+  produtoSelecionadoVenda = produto;
+  document.getElementById("produtoBuscaVenda").value =
+    `${produto.nome} (Estoque: ${produto.estoque})`;
+
+  const sugestoes = document.getElementById("sugestoesProdutosVenda");
+  sugestoes.innerHTML = "";
+  sugestoes.style.display = "none";
+}
+
+
+function adicionarCarrinho() {
+  const produto = produtoSelecionadoVenda;
+  const qtdVenda = document.getElementById("qtdVenda");
+
+  if (!produto) {
+    toast("info", "Simples Gestor", "Pesquise e selecione um produto");
+    return;
+  }
+
+  const produtoId = produto.id;
+  const nome = produto.nome;
+  const preco = produto.preco;
+  const estoque = produto.estoque;
   const quantidade = Number(qtdVenda.value);
 
   if (quantidade <= 0) {
@@ -138,6 +216,9 @@ function adicionarCarrinho() {
 
   atualizarCarrinho();
   qtdVenda.value = "";
+  produtoSelecionadoVenda = null;
+  document.getElementById("produtoBuscaVenda").value = "";
+  document.getElementById("sugestoesProdutosVenda").style.display = "none";
 }
 
 
