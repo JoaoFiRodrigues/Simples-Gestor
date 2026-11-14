@@ -26,6 +26,14 @@ function loadProdutos() {
       <div class="card-body">
         <h5>Lista de Produtos</h5>
 
+        <input
+          type="search"
+          class="form-control mb-3"
+          id="buscaProduto"
+          placeholder="Buscar produto pelo nome..."
+          autocomplete="off"
+        >
+
         <table class="table d-none d-md-table">
           <thead>
             <tr>
@@ -42,6 +50,13 @@ function loadProdutos() {
       </div>
     </div>
   `;
+
+  const campoBusca = document.getElementById("buscaProduto");
+  campoBusca.addEventListener("input", () => {
+    if (window.snapshotProdutos) {
+      renderProdutos(window.snapshotProdutos);
+    }
+  });
 
   carregarProdutos();
 }
@@ -123,6 +138,7 @@ function carregarProdutos() {
     .collection("produtos")
     .where("userId", "==", userId)
     .onSnapshot(snapshot => {
+      window.snapshotProdutos = snapshot;
       renderProdutos(snapshot);
     });
 }
@@ -137,18 +153,41 @@ function renderProdutos(snapshot) {
   tabela.innerHTML = "";
   cards.innerHTML = "";
 
-  if (snapshot.empty) {
+  const termoBusca = (document.getElementById("buscaProduto")?.value || "")
+    .trim()
+    .toLocaleLowerCase("pt-BR")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "");
+
+  const produtosFiltrados = [];
+  snapshot.forEach(doc => {
+    const nomeProduto = (doc.data().nome || "")
+      .toLocaleLowerCase("pt-BR")
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "");
+
+    if (nomeProduto.includes(termoBusca)) {
+      produtosFiltrados.push(doc);
+    }
+  });
+
+  if (produtosFiltrados.length === 0) {
+    const mensagem = snapshot.empty
+      ? "Nenhum produto cadastrado"
+      : "Nenhum produto encontrado";
+
     tabela.innerHTML = `
       <tr>
         <td colspan="4" class="text-center text-muted">
-          Nenhum produto cadastrado
+          ${mensagem}
         </td>
       </tr>
     `;
+    cards.innerHTML = `<p class="text-center text-muted">${mensagem}</p>`;
     return;
   }
 
-  snapshot.forEach(doc => {
+  produtosFiltrados.forEach(doc => {
     const p = doc.data();
     const id = doc.id;
 
