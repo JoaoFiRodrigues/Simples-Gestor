@@ -1,9 +1,6 @@
 let carrinho = [];
 let vendaEmProcesso = false;
-let produtosVenda = [];
-let produtoSelecionado = null;
-let clientesVenda = [];
-let clienteSelecionado = null;
+
 
 function loadVendas() {
   document.getElementById("content").innerHTML = `
@@ -13,24 +10,12 @@ function loadVendas() {
       <div class="card-body">
         <h5 class="card-title">Adicionar Produto</h5>
 
-        <input
-            type="text"
-            class="form-control mb-2"
-            id="buscaProduto"
-            placeholder="Digite o nome do produto..."
-          >
-
-        <div id="resultadoProdutos" class="list-group mb-2"></div>
+        <select class="form-control mb-2" id="produtoSelect"></select>
         <input class="form-control mb-2" id="qtdVenda" placeholder="Quantidade">
 
-        <input
-          type="text"
-          class="form-control mb-2"
-          id="buscaCliente"
-          placeholder="Pesquisar cliente..."
-        >
-
-        <div id="resultadoClientes" class="list-group mb-2"></div>
+        <select class="form-select mb-2" id="clienteVenda">
+          <option value="">Cliente (opcional)</option>
+        </select>
 
         <button class="btn btn-success" onclick="adicionarCarrinho()">Adicionar</button>  
       </div>
@@ -62,12 +47,12 @@ function loadVendas() {
         </h5>
         
         <select class="form-select mb-2" id="formaPagamento">
-          <option value="">Forma de pagamento</option>
-          <option value="Dinheiro">Dinheiro</option>
-          <option value="Cartão">Cartão</option>
-          <option value="Pix">Pix</option>
-          <option value="Crediário">Crediário</option>
+        <option value="">Forma de pagamento</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Cartão">Cartão</option>
+        <option value="Pix">Pix</option>
         </select>
+
         <button class="btn btn-primary btn-finalizar w-100" onclick="finalizarVenda()"> Finalizar Venda </button>
       </div>
     </div>
@@ -79,110 +64,50 @@ function loadVendas() {
 }
 
 function carregarProdutosVenda() {
-
+  const select = document.getElementById("produtoSelect");
   const userId = getUserId();
 
   if (!userId) return;
 
-  produtosVenda = [];
+  select.innerHTML = "";
 
   db.collection("produtos")
     .where("userId", "==", userId)
     .get()
     .then(snapshot => {
-
       snapshot.forEach(doc => {
-
         const p = doc.data();
 
         if (p.quantidade > 0) {
-
-          produtosVenda.push({
-            id: doc.id,
-            nome: p.nome,
-            preco: Number(p.preco),
-            estoque: Number(p.quantidade)
-          });
-
+          select.innerHTML += `
+            <option value="${doc.id}"
+              data-nome="${p.nome}"
+              data-preco="${p.preco}"
+              data-estoque="${p.quantidade}">
+              ${p.nome} (Estoque: ${p.quantidade})
+            </option>
+          `;
         }
-
       });
-
-      iniciarBuscaProdutos();
-
     });
-
 }
 
-function iniciarBuscaProdutos() {
-
-  const busca = document.getElementById("buscaProduto");
-  const resultado = document.getElementById("resultadoProdutos");
-
-  busca.addEventListener("input", () => {
-
-    const termo = busca.value.toLowerCase();
-
-    resultado.innerHTML = "";
-
-    if (termo.length < 2) return;
-
-    const encontrados = produtosVenda.filter(p =>
-      p.nome.toLowerCase().includes(termo)
-    );
-
-    encontrados.slice(0, 10).forEach(produto => {
-
-      resultado.innerHTML += `
-        <button
-          type="button"
-          class="list-group-item list-group-item-action"
-          onclick="selecionarProduto('${produto.id}')"
-        >
-          ${produto.nome}
-          <small class="text-muted">
-            (Estoque: ${produto.estoque})
-          </small>
-        </button>
-      `;
-
-    });
-
-  });
-
-}
-
-function selecionarProduto(id) {
-
-  produtoSelecionado = produtosVenda.find(
-    p => p.id === id
-  );
-
-  document.getElementById("buscaProduto").value =
-    produtoSelecionado.nome;
-
-  document.getElementById("resultadoProdutos").innerHTML = "";
-
-}
 
 function adicionarCarrinho() {
+  const select = document.getElementById("produtoSelect");
+  const qtdVenda = document.getElementById("qtdVenda");
 
-  if (!produtoSelecionado) {
-    toast(
-      "info",
-      "Simples Gestor",
-      "Selecione um produto"
-    );
+  if (!select.value) {
+    toast("info", "Simples Gestor", "Selecione um produto");
     return;
   }
 
-  const qtdVenda = document.getElementById("qtdVenda");
+  const option = select.options[select.selectedIndex];
 
-  const produtoId = produtoSelecionado.id;
-  const nome = produtoSelecionado.nome;
-  const preco = produtoSelecionado.preco;
-  const estoque = produtoSelecionado.estoque;
-
+  const produtoId = option.value;
+  const nome = option.dataset.nome;
+  const preco = Number(option.dataset.preco);
+  const estoque = Number(option.dataset.estoque);
   const quantidade = Number(qtdVenda.value);
 
   if (quantidade <= 0) {
@@ -212,13 +137,7 @@ function adicionarCarrinho() {
   }
 
   atualizarCarrinho();
-
   qtdVenda.value = "";
-
-  produtoSelecionado = null;
-
-  document.getElementById("buscaProduto").value = "";
-  document.getElementById("resultadoProdutos").innerHTML = "";
 }
 
 
@@ -309,26 +228,17 @@ async function finalizarVenda() {
     0
   );
 
- if (
-  pagamento === "Crediário" &&
-  !clienteSelecionado
-  ){
-  toast(
-    "warning",
-    "Simples Gestor",
-    "Selecione um cliente para venda no crediário"
-  );
-  return;
-}
+  const selectCliente = document.getElementById("clienteVenda");
 
   // Preenche modal
   document.getElementById("confTotal").innerText = total.toFixed(2);
   document.getElementById("confItens").innerText = carrinho.length;
   document.getElementById("confPagamento").innerText = pagamento;
   document.getElementById("confCliente").innerText =
-    clienteSelecionado
-      ? clienteSelecionado.nome
+    selectCliente.value
+      ? selectCliente.options[selectCliente.selectedIndex].text
       : "—";
+
   const modal = new bootstrap.Modal(
     document.getElementById("modalConfirmarVenda")
   );
@@ -351,14 +261,12 @@ async function executarVenda(total) {
     if (!userId) return;
 
     const pagamento = document.getElementById("formaPagamento").value;
+    const selectCliente = document.getElementById("clienteVenda");
 
-      const clienteId = clienteSelecionado
-        ? clienteSelecionado.id
-        : null;
-
-      const clienteNome = clienteSelecionado
-        ? clienteSelecionado.nome
-        : null;
+    const clienteId = selectCliente.value || null;
+    const clienteNome = clienteId
+      ? selectCliente.options[selectCliente.selectedIndex].text
+      : null;
 
     const numeroVenda = await gerarNumeroVenda(userId);
 
@@ -394,10 +302,6 @@ async function executarVenda(total) {
     carrinho = [];
     atualizarCarrinho();
     carregarProdutosVenda();
-    clienteSelecionado = null;
-
-document.getElementById("buscaCliente").value = "";
-document.getElementById("resultadoClientes").innerHTML = "";
 
     toast("success", "Simples Gestor", "Venda finalizada com sucesso");
 
@@ -431,84 +335,32 @@ async function gerarNumeroVenda(userId) {
 }
 
 function carregarClientesVenda() {
-
+  const select = document.getElementById("clienteVenda");
   const userId = getUserId();
 
-  if (!userId) return;
+  if (!select || !userId) return;
 
-  clientesVenda = [];
+  select.innerHTML = `<option value="">Cliente (opcional)</option>`;
 
   db.collection("clientes")
     .where("userId", "==", userId)
     .orderBy("nome")
     .get()
     .then(snapshot => {
-
       snapshot.forEach(doc => {
-
         const c = doc.data();
 
-        clientesVenda.push({
-          id: doc.id,
-          nome: c.nome
-        });
-
+        select.innerHTML += `
+          <option value="${doc.id}">
+            ${c.nome}
+          </option>
+        `;
       });
-
-      iniciarBuscaClientes();
-
     })
     .catch(err => {
       console.error(err);
       toast("error", "Erro", "Erro ao carregar clientes");
     });
-
 }
 
-function iniciarBuscaClientes() {
 
-  const busca = document.getElementById("buscaCliente");
-  const resultado = document.getElementById("resultadoClientes");
-
-  busca.addEventListener("input", () => {
-
-    const termo = busca.value.toLowerCase();
-
-    resultado.innerHTML = "";
-
-    if (termo.length < 2) return;
-
-    const encontrados = clientesVenda.filter(cliente =>
-      cliente.nome.toLowerCase().includes(termo)
-    );
-
-    encontrados.slice(0, 10).forEach(cliente => {
-
-      resultado.innerHTML += `
-        <button
-          type="button"
-          class="list-group-item list-group-item-action"
-          onclick="selecionarCliente('${cliente.id}')"
-        >
-          ${cliente.nome}
-        </button>
-      `;
-
-    });
-
-  });
-
-}
-
-function selecionarCliente(id) {
-
-  clienteSelecionado = clientesVenda.find(
-    c => c.id === id
-  );
-
-  document.getElementById("buscaCliente").value =
-    clienteSelecionado.nome;
-
-  document.getElementById("resultadoClientes").innerHTML = "";
-
-}
