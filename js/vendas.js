@@ -66,6 +66,7 @@ function loadVendas() {
         <option value="Dinheiro">Dinheiro</option>
         <option value="Cartão">Cartão</option>
         <option value="Pix">Pix</option>
+        <option value="Crediário">Crediário</option>
         </select>
 
         <button class="btn btn-primary btn-finalizar w-100" onclick="finalizarVenda()"> Finalizar Venda </button>
